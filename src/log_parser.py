@@ -48,48 +48,78 @@ LOG_USERNAME_PATTERNS = [
     LOG_PAM_USERNAME_PATTERN
 ]
 
-try:
-    with open(LOG_FILE_PATH, "r", encoding="utf-8") as file:
+def extract_ip_addresses(message: str) -> list[str]:
+    ip_addresses = []
+
+    for ip in LOG_IP_ADDRESS_PATTERN.findall(message):
+        try:
+            ipaddress.IPv4Address(ip)
+        except ValueError:
+            continue
+
+        ip_addresses.append(ip)
+
+    return ip_addresses
+
+def extract_port(message: str) -> int | None:
+    result = LOG_PORT_PATTERN.search(message)
+
+    if not result:
+        return None
+
+    port = int(result.group("port"))
+
+    if 1 <= port <= 65535:
+        return port
+
+    return None
+
+def extract_username(message: str) -> str | None:
+    for pattern in LOG_USERNAME_PATTERNS:
+        result = pattern.search(message)
+
+        if result:
+            return result.group("username")
+
+    return None
+
+def parse_header(line: str) -> re.Match[str] | None:
+    return LOG_HEADER_PATTERN.match(line)
+
+def parse_log(line: str) -> dict | None:
+    line = line.strip()
+    header = parse_header(line)
+
+    if not header:
+        return None
+
+    log_entry = header.groupdict()
+    message = line[header.end():].lstrip()
+
+    log_entry["ip_addresses"] = extract_ip_addresses(message)
+    log_entry["port"] = extract_port(message)
+    log_entry["username"] = extract_username(message)
+
+    return log_entry
+
+def read_logs(file_path: str):
+    with open(file_path, "r", encoding="utf-8") as file:
         for line in file:
-            line = line.strip()
-            log_header = LOG_HEADER_PATTERN.search(line)
+            yield line
 
-            if log_header:
-                log_entry = log_header.groupdict()
-                
-                log_message = line[log_header.end():]
-                result_ip = LOG_IP_ADDRESS_PATTERN.findall(log_message)
+def main(file_path: str = LOG_FILE_PATH) -> None:
+    try:
+        for line in read_logs(file_path):
+            log_entry = parse_log(line)
 
-                log_entry["ip_addresses"] = []
-
-                for ip in result_ip:
-                    try:
-                        ipaddress.IPv4Address(ip)
-                        log_entry["ip_addresses"].append(ip)
-
-                    except ValueError:
-                        pass
-
-                result_port = LOG_PORT_PATTERN.search(log_message)
-                log_entry['port'] = None
-  
-                if result_port:
-                    port = int(result_port.group('port')) 
-                    if 1 <= port <= 65535:
-                        log_entry['port'] = port 
-
-                log_entry["username"] = None
-
-                for pattern in LOG_USERNAME_PATTERNS:
-                    result_username = pattern.search(log_message)
-
-                    if result_username:
-                        log_entry["username"] = result_username.group("username")
-                        break
-
-                print(log_entry)
-            else:
+            if log_entry is None:
                 print("Log header not found")
+                continue
 
-except FileNotFoundError:
-    print(f"File not found: {LOG_FILE_PATH}")
+            print(log_entry)
+
+    except FileNotFoundError:
+        print(f"File not found: {file_path}")
+
+if __name__ == "__main__":
+    main()
