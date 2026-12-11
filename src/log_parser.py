@@ -1,4 +1,5 @@
 import re
+import ipaddress
 
 LOG_FILE_PATH = "data/OpenSSH_2k.log"
 
@@ -11,6 +12,10 @@ LOG_HEADER_PATTERN = re.compile(
     r"(?P<pid>\d+)\]:"
 )
 
+LOG_IP_ADDRESS_PATTERN = re.compile(
+    r"\b(?P<ipv4>(?:\d{1,3}\.){3}\d{1,3})\b"
+)
+
 try:
     with open(LOG_FILE_PATH, "r", encoding="utf-8") as file:
         for line in file:
@@ -19,6 +24,20 @@ try:
 
             if log_header:
                 log_entry = log_header.groupdict()
+                
+                log_message = line[log_header.end():]
+                result_ip = LOG_IP_ADDRESS_PATTERN.findall(log_message)
+
+                log_entry["ip_addresses"] = []
+
+                for ip in result_ip:
+                    try:
+                        ipaddress.IPv4Address(ip)
+                        log_entry["ip_addresses"].append(ip)
+
+                    except ValueError:
+                        pass
+
                 print(log_entry)
             else:
                 print("Log header not found")
