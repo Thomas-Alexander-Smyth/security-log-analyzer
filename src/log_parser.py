@@ -20,6 +20,34 @@ LOG_PORT_PATTERN = re.compile(
     r"\bport\s+(?P<port>\d{1,5})\b"
 )
 
+LOG_USERNAME_PATTERN = re.compile(
+    r"\b(?:Failed|Accepted)\s+password\s+"
+    r"for\s+(?:invalid\s+user\s+)?"
+    r"(?P<username>\S+)\s+from\b"
+)
+
+LOG_INVALID_USERNAME_PATTERN = re.compile(
+    r"^\s*Invalid\s+user\s+"
+    r"(?P<username>\S+)\s+from\b"
+)
+
+LOG_USERAUTH_USERNAME_PATTERN = re.compile(
+    r"^\s*input_userauth_request:\s+invalid\s+user\s+"
+    r"(?P<username>\S+)\s+\[preauth\]"
+)
+
+LOG_PAM_USERNAME_PATTERN = re.compile(
+    r"^\s*(?:pam_unix\(sshd:auth\):|PAM\s+)"
+    r".*?\s+user=(?P<username>\S+)"
+)
+
+LOG_USERNAME_PATTERNS = [
+    LOG_USERNAME_PATTERN,
+    LOG_INVALID_USERNAME_PATTERN,
+    LOG_USERAUTH_USERNAME_PATTERN,
+    LOG_PAM_USERNAME_PATTERN
+]
+
 try:
     with open(LOG_FILE_PATH, "r", encoding="utf-8") as file:
         for line in file:
@@ -49,6 +77,15 @@ try:
                     port = int(result_port.group('port')) 
                     if 1 <= port <= 65535:
                         log_entry['port'] = port 
+
+                log_entry["username"] = None
+
+                for pattern in LOG_USERNAME_PATTERNS:
+                    result_username = pattern.search(log_message)
+
+                    if result_username:
+                        log_entry["username"] = result_username.group("username")
+                        break
 
                 print(log_entry)
             else:
