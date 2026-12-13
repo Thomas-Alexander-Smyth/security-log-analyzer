@@ -48,6 +48,31 @@ LOG_USERNAME_PATTERNS = [
     LOG_PAM_USERNAME_PATTERN
 ]
 
+LOG_EVENT_PREFIXES = {
+    "Failed password for": "authentication_failure",
+    "Accepted password for": "authentication_success",
+    "Failed none for": "none_authentication_failure",
+    "Invalid user": "invalid_user",
+    "message repeated": "repeated_message",
+    "pam_unix(sshd:auth): authentication failure;": "pam_authentication_failure",
+    "pam_unix(sshd:auth): check pass;": "pam_password_check",
+    "PAM service(sshd) ignoring": "pam_warning",
+    "input_userauth_request: invalid user": "invalid_user_request",
+    "Received disconnect from": "disconnection",
+    "error: Received disconnect": "disconnection_error",
+    "Connection closed by": "connection_closed",
+    "reverse mapping checking": "reverse_dns_warning",
+    "pam_unix(sshd:session): session opened": "session_opened",
+    "pam_unix(sshd:session): session closed": "session_closed",
+    "Did not receive identification string": "identification_failure",
+    "Disconnecting: Too many authentication failures": "authentication_limit_exceeded",
+    "fatal:": "fatal_error"
+}
+
+LOG_PAM_REPEATED_FAILURE_PATTERN = re.compile(
+    r"^PAM \d+ more authentication failures?;"
+)
+
 def extract_ip_addresses(message: str) -> list[str]:
     ip_addresses = []
 
@@ -83,6 +108,16 @@ def extract_username(message: str) -> str | None:
 
     return None
 
+def classify_event(message: str) -> str:
+    for prefix, event_type in LOG_EVENT_PREFIXES.items():
+        if message.startswith(prefix + " "):
+            return event_type
+
+    if LOG_PAM_REPEATED_FAILURE_PATTERN.search(message):
+        return "pam_repeated_failure"
+
+    return "unknown"
+
 def parse_header(line: str) -> re.Match[str] | None:
     return LOG_HEADER_PATTERN.match(line)
 
@@ -99,6 +134,7 @@ def parse_log(line: str) -> dict | None:
     log_entry["ip_addresses"] = extract_ip_addresses(message)
     log_entry["port"] = extract_port(message)
     log_entry["username"] = extract_username(message)
+    log_entry["event_type"] = classify_event(message)
 
     return log_entry
 
