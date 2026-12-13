@@ -1,0 +1,42 @@
+Dec 10 10:00:01 TestHost sshd[1001]: Failed password for root from 192.168.1.10 port 22 ssh2
+Dec 10 10:00:02 TestHost sshd[1002]: Accepted password for admin from 192.168.1.11 port 443 ssh2
+Dec 10 10:00:03 TestHost sshd[1003]: Failed none for root from 192.168.1.12 port 22 ssh2
+Dec 10 10:00:04 TestHost sshd[1004]: Invalid user guest from 192.168.1.13
+Dec 10 10:00:05 TestHost sshd[1005]: message repeated 5 times: [ Failed password for root]
+Dec 10 10:00:06 TestHost sshd[1006]: pam_unix(sshd:auth): authentication failure; user=root
+Dec 10 10:00:07 TestHost sshd[1007]: pam_unix(sshd:auth): check pass; user unknown
+Dec 10 10:00:08 TestHost sshd[1008]: PAM service(sshd) ignoring max retries; 6 > 3
+Dec 10 10:00:09 TestHost sshd[1009]: input_userauth_request: invalid user admin [preauth]
+Dec 10 10:00:10 TestHost sshd[1010]: Received disconnect from 192.168.1.14: 11: Bye Bye
+Dec 10 10:00:11 TestHost sshd[1011]: error: Received disconnect from 192.168.1.15
+Dec 10 10:00:12 TestHost sshd[1012]: Connection closed by 192.168.1.16 [preauth]
+Dec 10 10:00:13 TestHost sshd[1013]: reverse mapping checking getaddrinfo failed
+Dec 10 10:00:14 TestHost sshd[1014]: pam_unix(sshd:session): session opened for user root
+Dec 10 10:00:15 TestHost sshd[1015]: pam_unix(sshd:session): session closed for user root
+Dec 10 10:00:16 TestHost sshd[1016]: Did not receive identification string from 192.168.1.17
+Dec 10 10:00:17 TestHost sshd[1017]: Disconnecting: Too many authentication failures for root [preauth]
+Dec 10 10:00:18 TestHost sshd[1018]: fatal: Write failed: Connection reset by peer [preauth]
+Dec 10 10:00:19 TestHost sshd[1019]: PAM 4 more authentication failures;
+Dec 10 10:01:01 TestHost sshd[2001]: PAM 1 more authentication failure;
+Dec 10 10:01:02 TestHost sshd[2002]: PAM 5 more authentication failures;
+Dec 10 10:01:03 TestHost sshd[2003]: PAM 25 more authentication failures;
+Dec 10 10:01:04 TestHost sshd[2004]: PAM 100 more authentication failures;
+Dec 10 10:02:01 TestHost sshd[3001]: PAM abc more authentication failures;
+Dec 10 10:02:02 TestHost sshd[3002]: PAM -5 more authentication failures;
+Dec 10 10:02:03 TestHost sshd[3003]: PAM more authentication failures;
+Dec 10 10:02:04 TestHost sshd[3004]: PAM 4 more authentication failuresXYZ
+Dec 10 10:02:05 TestHost sshd[3005]: PAM 4 more authentication failures
+Dec 10 10:02:06 TestHost sshd[3006]: Unexpected PAM 4 more authentication failures;
+Dec 10 10:03:01 TestHost sshd[4001]: message repeated 5 times: [ Failed password for root]
+Dec 10 10:03:02 TestHost sshd[4002]: message repeated 5 times: PAM 4 more authentication failures;
+Dec 10 10:03:03 TestHost sshd[4003]: error: Received disconnect from 192.168.1.20
+Dec 10 10:03:04 TestHost sshd[4004]: input_userauth_request: invalid user guest [preauth]
+Dec 10 10:04:01 TestHost sshd[5001]: Random SSH message
+Dec 10 10:04:02 TestHost sshd[5002]: Accepted publickey for root
+Dec 10 10:04:03 TestHost sshd[5003]: Failed publickey for admin
+Dec 10 10:04:04 TestHost sshd[5004]: Invalid username admin
+Dec 10 10:04:05 TestHost sshd[5005]: 123456
+Dec 10 10:05:01 TestHost sshd[6001]:
+Random SSH message without header
+Dec 10 10:06:02 TestHost sshd[abc]: Failed password for root
+Dec 10 10:06:03 TestHost sshd[7003] Failed password for root
