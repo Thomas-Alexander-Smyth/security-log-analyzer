@@ -1,5 +1,7 @@
 import re
 import ipaddress
+from dataclasses import asdict
+from src.models import LogEntry
 
 LOG_FILE_PATH = "data/OpenSSH_2k.log"
 
@@ -121,20 +123,27 @@ def classify_event(message: str) -> str:
 def parse_header(line: str) -> re.Match[str] | None:
     return LOG_HEADER_PATTERN.match(line)
 
-def parse_log(line: str) -> dict | None:
+def parse_log(line: str) -> LogEntry | None:
     line = line.strip()
     header = parse_header(line)
 
     if not header:
         return None
 
-    log_entry = header.groupdict()
+    log_entry = LogEntry(
+        month = header.group("month"),
+        day = header.group("day"),
+        time = header.group("time"),
+        hostname = header.group("hostname"),
+        service = header.group("service"),
+        pid = header.group("pid")
+    )
     message = line[header.end():].lstrip()
 
-    log_entry["ip_addresses"] = extract_ip_addresses(message)
-    log_entry["port"] = extract_port(message)
-    log_entry["username"] = extract_username(message)
-    log_entry["event_type"] = classify_event(message)
+    log_entry.ip_addresses = extract_ip_addresses(message)
+    log_entry.port = extract_port(message)
+    log_entry.username = extract_username(message)
+    log_entry.event_type = classify_event(message)
 
     return log_entry
 
@@ -152,7 +161,7 @@ def main(file_path: str = LOG_FILE_PATH) -> None:
                 print("Log header not found")
                 continue
 
-            print(log_entry)
+            print(asdict(log_entry))
 
     except FileNotFoundError:
         print(f"File not found: {file_path}")
