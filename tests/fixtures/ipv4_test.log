@@ -13,3 +13,16 @@ Dec 10 06:00:12 TestServer sshd[1012]: Connection from 999.168.1.10 to 10.0.0.5
 Dec 10 06:00:13 TestServer sshd[1013]: Connection from 192.168.1.10 to 999.0.0.5
 Dec 10 06:00:14 TestServer sshd[1014]: Connection from 999.168.1.10 to 256.0.0.5
 Dec 10 06:00:15 TestServer sshd[1015]: Connection from 192.168.1.10 to 192.168.1.10
+Dec 10 07:34:33 LabSZ sshd[9001]: Test address 192.168.1.10.5
+Dec 10 07:34:33 LabSZ sshd[9002]: Test address 5.192.168.1.10
+Dec 10 07:34:33 LabSZ sshd[9003]: Test address 999.192.168.1.10
+Dec 10 07:34:33 LabSZ sshd[9004]: Test address 192.168.1.10.999
+Dec 10 07:34:33 LabSZ sshd[9005]: Test address 192.168.1.10abc
+Dec 10 07:34:33 LabSZ sshd[9006]: Test address abc192.168.1.10
+Dec 10 07:34:33 LabSZ sshd[9007]: Test address 192.168.1.1000
+Dec 10 07:34:33 LabSZ sshd[9008]: Test address 192.168.1.10:22
+Dec 10 07:34:33 LabSZ sshd[9009]: Test address (192.168.1.10)
+Dec 10 07:34:33 LabSZ sshd[9010]: Test address 192.168.1.10,
+Dec 10 07:34:33 LabSZ sshd[9011]: Test address 192.168.1.10.
+Dec 10 07:34:33 LabSZ sshd[9012]: Test addresses 192.168.1.10.5 and 10.0.0.1
+Dec 10 07:34:33 LabSZ sshd[9013]: Test addresses 192.168.1.10 and 10.0.0.1

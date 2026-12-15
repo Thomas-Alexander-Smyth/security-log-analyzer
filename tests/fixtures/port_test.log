@@ -8,3 +8,17 @@ Dec 10 07:00:07 TestServer sshd[2007]: Connection from 192.168.1.10 port abc
 Dec 10 07:00:08 TestServer sshd[2008]: Connection from 192.168.1.10 port 100000
 Dec 10 07:00:09 TestServer sshd[2009]: Connection from 192.168.1.10
 Dec 10 07:00:10 TestServer sshd[2010]: Connection from 192.168.1.10 port    443
+Dec 10 07:34:33 LabSZ sshd[9101]: Test port 22.5
+Dec 10 07:34:33 LabSZ sshd[9102]: Test port 22.0
+Dec 10 07:34:33 LabSZ sshd[9103]: Test port 22-23
+Dec 10 07:34:33 LabSZ sshd[9104]: Test port 22abc
+Dec 10 07:34:33 LabSZ sshd[9105]: Test port 123456
+Dec 10 07:34:33 LabSZ sshd[9106]: Test port -22
+Dec 10 07:34:33 LabSZ sshd[9107]: Test port +22
+Dec 10 07:34:33 LabSZ sshd[9108]: Test port 22.
+Dec 10 07:34:33 LabSZ sshd[9109]: Test port 22:
+Dec 10 07:34:33 LabSZ sshd[9110]: Test port 22,
+Dec 10 07:34:33 LabSZ sshd[9111]: Test port 22 [preauth]
+Dec 10 07:34:33 LabSZ sshd[9112]: Test port 65535
+Dec 10 07:34:33 LabSZ sshd[9113]: Test port 65536
+Dec 10 07:34:33 LabSZ sshd[9114]: Test port 0
