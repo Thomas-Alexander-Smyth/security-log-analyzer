@@ -1,14 +1,17 @@
 import re
 import ipaddress
 from dataclasses import asdict
+from datetime import datetime
+
 from src.models import LogEntry
 
 LOG_FILE_PATH = "data/OpenSSH_2k.log"
 
 LOG_HEADER_PATTERN = re.compile(
-    r"^(?P<month>[A-Z][a-z]{2})"
+    r"^(?P<timestamp>"
+    r"(?P<month>[A-Z][a-z]{2})"
     r"\s+(?P<day>\d{1,2})"
-    r"\s+(?P<time>\d{2}:\d{2}:\d{2})"
+    r"\s+(?P<time>\d{2}:\d{2}:\d{2}))"
     r"\s+(?P<hostname>\S+)"
     r"\s+(?P<service>[a-zA-Z0-9_-]+)\["
     r"(?P<pid>\d+)\]:"
@@ -123,11 +126,34 @@ def classify_event(message: str) -> str:
 def parse_header(line: str) -> re.Match[str] | None:
     return LOG_HEADER_PATTERN.match(line)
 
+def validate_timestamp(timestamp: str) -> bool:
+    try:
+        datetime.strptime(
+            f"{timestamp} 2000",
+            "%b %d %H:%M:%S %Y"
+        )
+
+        return True
+    except ValueError:
+        return False
+
+def validate_pid(pid: str) -> bool:
+    try:
+        return int(pid) > 0
+    except ValueError:
+        return False
+
 def parse_log(line: str) -> LogEntry | None:
     line = line.strip()
     header = parse_header(line)
 
     if not header:
+        return None
+
+    if not validate_timestamp(header.group("timestamp")):
+        return None
+
+    if not validate_pid(header.group("pid")):
         return None
 
     log_entry = LogEntry(
@@ -136,7 +162,7 @@ def parse_log(line: str) -> LogEntry | None:
         time = header.group("time"),
         hostname = header.group("hostname"),
         service = header.group("service"),
-        pid = header.group("pid")
+        pid = header.group("pid"),
     )
     message = line[header.end():].lstrip()
 
