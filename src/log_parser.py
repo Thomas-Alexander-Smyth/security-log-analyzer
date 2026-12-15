@@ -18,11 +18,11 @@ LOG_HEADER_PATTERN = re.compile(
 )
 
 LOG_IP_ADDRESS_PATTERN = re.compile(
-    r"\b(?P<ipv4>(?:\d{1,3}\.){3}\d{1,3})\b"
+    r"\b(?<!\.)(?P<ipv4>(?:\d{1,3}\.){3}\d{1,3})(?!\.\d)\b"
 )
 
 LOG_PORT_PATTERN = re.compile(
-    r"\bport\s+(?P<port>\d{1,5})\b"
+    r"\bport\s+(?P<port>\d{1,5})(?![.-]\d)\b"
 )
 
 LOG_USERNAME_PATTERN = re.compile(
