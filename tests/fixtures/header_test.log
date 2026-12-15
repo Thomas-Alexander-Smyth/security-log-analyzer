@@ -1,0 +1,28 @@
+Dec 10 07:34:33 LabSZ sshd[1001]: Unknown message
+Jan 1 00:00:00 LabSZ sshd[1002]: Unknown message
+Dec 31 23:59:59 LabSZ sshd[1003]: Unknown message
+Feb 29 07:34:33 LabSZ sshd[1004]: Unknown message
+Dec  1 07:34:33 LabSZ sshd[1005]: Unknown message
+Dec 10 07:34:33 LabSZ sshd[1]: Unknown message
+Dec 10 07:34:33 LabSZ sshd[1007]:
+Dec 10 07:34:33 LabSZ sshd[0001]: Unknown message
+Abc 10 07:34:33 LabSZ sshd[2001]: Unknown message
+Dec 99 07:34:33 LabSZ sshd[2002]: Unknown message
+Dec 0 07:34:33 LabSZ sshd[2003]: Unknown message
+Feb 31 07:34:33 LabSZ sshd[2004]: Unknown message
+Feb 30 07:34:33 LabSZ sshd[2005]: Unknown message
+Apr 31 07:34:33 LabSZ sshd[2006]: Unknown message
+Dec 10 99:99:99 LabSZ sshd[3001]: Unknown message
+Dec 10 24:00:00 LabSZ sshd[3002]: Unknown message
+Dec 10 07:60:33 LabSZ sshd[3003]: Unknown message
+Dec 10 07:34:60 LabSZ sshd[3004]: Unknown message
+Dec 10 07:34:33 LabSZ sshd[0]: Unknown message
+Dec 10 07:34:33 LabSZ sshd[-1]: Unknown message
+Dec 10 07:34:33 LabSZ sshd[abc]: Unknown message
+Dec 10 07:34:33 LabSZ sshd[]: Unknown message
+Dec 10 07:34:33 LabSZ sshd[0000]: Unknown message
+Dec 10 07:34:33 LabSZ sshd[12.5]: Unknown message
+Dec 10 LabSZ sshd[5001]: Missing timestamp
+Dec 10 07:34:33 LabSZ sshd: Missing PID
+Dec 10 07:34:33 LabSZ sshd[5003] Missing colon
+This is not an SSH log
