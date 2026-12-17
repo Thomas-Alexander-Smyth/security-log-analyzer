@@ -1,9 +1,12 @@
 import re
+import logging
 import ipaddress
 from dataclasses import asdict
 from datetime import datetime
 
 from src.models import LogEntry, ParseError, ParseResult
+
+logger = logging.getLogger(__name__)
 
 LOG_FILE_PATH = "data/OpenSSH_2k.log"
 
@@ -180,11 +183,17 @@ def read_logs(file_path: str):
 
 def main(file_path: str = LOG_FILE_PATH) -> None:
     try:
-        for line in read_logs(file_path):
+        for line_number, line in enumerate(
+            read_logs(file_path), start=1
+        ):
             result = parse_log(line)
 
             if result.entry is None:
-                print(result.error)
+                logger.warning(
+                    "Line %d: %s",
+                    line_number,
+                    result.error
+                )
                 continue
 
             print(asdict(result.entry))
@@ -193,4 +202,9 @@ def main(file_path: str = LOG_FILE_PATH) -> None:
         print(f"File not found: {file_path}")
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S"
+    )
     main()
