@@ -3,7 +3,7 @@ import ipaddress
 from dataclasses import asdict
 from datetime import datetime
 
-from src.models import LogEntry
+from src.models import LogEntry, ParseError, ParseResult
 
 LOG_FILE_PATH = "data/OpenSSH_2k.log"
 
@@ -143,18 +143,18 @@ def validate_pid(pid: str) -> bool:
     except ValueError:
         return False
 
-def parse_log(line: str) -> LogEntry | None:
+def parse_log(line: str) -> ParseResult:
     line = line.strip()
     header = parse_header(line)
 
     if not header:
-        return None
+        return ParseResult(error=ParseError.INVALID_HEADER)
 
     if not validate_timestamp(header.group("timestamp")):
-        return None
+        return ParseResult(error=ParseError.INVALID_TIMESTAMP)
 
     if not validate_pid(header.group("pid")):
-        return None
+        return ParseResult(error=ParseError.INVALID_PID)
 
     log_entry = LogEntry(
         month = header.group("month"),
@@ -171,7 +171,7 @@ def parse_log(line: str) -> LogEntry | None:
     log_entry.username = extract_username(message)
     log_entry.event_type = classify_event(message)
 
-    return log_entry
+    return ParseResult(entry=log_entry)
 
 def read_logs(file_path: str):
     with open(file_path, "r", encoding="utf-8") as file:
@@ -181,13 +181,13 @@ def read_logs(file_path: str):
 def main(file_path: str = LOG_FILE_PATH) -> None:
     try:
         for line in read_logs(file_path):
-            log_entry = parse_log(line)
+            result = parse_log(line)
 
-            if log_entry is None:
-                print("Log header not found")
+            if result.entry is None:
+                print(result.error)
                 continue
 
-            print(asdict(log_entry))
+            print(asdict(result.entry))
 
     except FileNotFoundError:
         print(f"File not found: {file_path}")
