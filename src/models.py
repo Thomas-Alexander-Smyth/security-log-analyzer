@@ -1,6 +1,6 @@
+from collections import Counter
 from dataclasses import dataclass, field
 from enum import StrEnum
-
 
 @dataclass(slots=True)
 class LogEntry:
@@ -37,3 +37,20 @@ class ParseResult:
             raise ValueError(
                 "ParseResult cannot contain both an entry and an error"
             )
+
+
+@dataclass(slots=True)
+class ParseStats:
+    total_lines: int = 0
+    parsed_lines: int = 0
+    rejected_lines: int = 0
+    error_counts: Counter[ParseError] = field(default_factory=Counter)
+
+    def record_success(self) -> None:
+        self.total_lines += 1
+        self.parsed_lines += 1
+
+    def record_rejection(self, error: ParseError) -> None:
+        self.total_lines += 1
+        self.rejected_lines += 1
+        self.error_counts[error] += 1
