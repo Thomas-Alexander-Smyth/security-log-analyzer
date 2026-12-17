@@ -54,3 +54,17 @@ class ParseStats:
         self.total_lines += 1
         self.rejected_lines += 1
         self.error_counts[error] += 1
+
+    @property
+    def success_rate(self) -> float:
+        if self.total_lines == 0:
+            return 0.0
+
+        return self.parsed_lines / self.total_lines * 100
+
+    @property
+    def rejection_rate(self) -> float:
+        if self.total_lines == 0:
+            return 0.0
+
+        return self.rejected_lines / self.total_lines * 100
