@@ -1,8 +1,9 @@
 import re
-import logging
+import sys
 import ipaddress
 from dataclasses import asdict
 from datetime import datetime
+import logging
 
 from src.models import LogEntry, ParseError, ParseResult
 
@@ -181,7 +182,7 @@ def read_logs(file_path: str):
         for line in file:
             yield line
 
-def main(file_path: str = LOG_FILE_PATH) -> None:
+def main(file_path: str = LOG_FILE_PATH) -> int:
     try:
         for line_number, line in enumerate(
             read_logs(file_path), start=1
@@ -191,15 +192,26 @@ def main(file_path: str = LOG_FILE_PATH) -> None:
             if result.entry is None:
                 logger.warning(
                     "Line %d: %s",
-                    line_number,
+                    line_number, 
                     result.error
                 )
                 continue
 
             print(asdict(result.entry))
 
-    except FileNotFoundError:
-        print(f"File not found: {file_path}")
+    except OSError as exc:
+        logger.error("Unable to read file: %s", exc)
+        return 1
+
+    except UnicodeDecodeError as exc:
+        logger.error(
+            "Unable to decode file '%s': %s",
+            file_path,
+            exc
+        )
+        return 1
+
+    return 0
 
 if __name__ == "__main__":
     logging.basicConfig(
@@ -207,4 +219,4 @@ if __name__ == "__main__":
         format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S"
     )
-    main()
+    sys.exit(main())
