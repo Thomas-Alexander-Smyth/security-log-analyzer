@@ -5,7 +5,7 @@ from dataclasses import asdict
 from datetime import datetime
 import logging
 
-from src.models import LogEntry, ParseError, ParseResult
+from src.models import LogEntry, ParseError, ParseResult, ParseStats
 
 logger = logging.getLogger(__name__)
 
@@ -182,21 +182,36 @@ def read_logs(file_path: str):
         for line in file:
             yield line
 
+def log_parsing_summary(stats: ParseStats) -> None:
+    logger.info("PARSING SUMMARY")
+    logger.info("Total lines: %d", stats.total_lines)
+    logger.info("Parsed lines: %d (%.2f%%)", stats.parsed_lines, stats.success_rate)
+    logger.info("Rejected lines: %d (%.2f%%)", stats.rejected_lines, stats.rejection_rate)
+
+    if stats.error_counts:
+        logger.info("Rejection breakdown:")
+        for error, count in stats.error_counts.most_common():
+            logger.info("  %s: %d", error, count)
+
 def main(file_path: str = LOG_FILE_PATH) -> int:
+    parse_stats = ParseStats()
     try:
         for line_number, line in enumerate(
             read_logs(file_path), start=1
         ):
             result = parse_log(line)
 
-            if result.entry is None:
+            if result.error is not None:
                 logger.warning(
                     "Line %d: %s",
-                    line_number, 
+                    line_number,
                     result.error
                 )
+                parse_stats.record_rejection(result.error)
                 continue
 
+            assert result.entry is not None
+            parse_stats.record_success()
             print(asdict(result.entry))
 
     except OSError as exc:
@@ -210,7 +225,8 @@ def main(file_path: str = LOG_FILE_PATH) -> int:
             exc
         )
         return 1
-
+    
+    log_parsing_summary(parse_stats)
     return 0
 
 if __name__ == "__main__":
