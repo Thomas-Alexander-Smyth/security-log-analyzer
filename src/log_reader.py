@@ -1,4 +1,3 @@
-
 LOG_FILE_PATH = "data/OpenSSH_2k.log"
 
 failed_password_count = 0

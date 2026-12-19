@@ -2,6 +2,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+
 @dataclass(slots=True)
 class LogEntry:
     month: str

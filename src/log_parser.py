@@ -1,9 +1,9 @@
+import ipaddress
+import logging
 import re
 import sys
-import ipaddress
 from dataclasses import asdict
 from datetime import datetime
-import logging
 
 from src.models import LogEntry, ParseError, ParseResult, ParseStats
 
@@ -54,7 +54,7 @@ LOG_USERNAME_PATTERNS = [
     LOG_USERNAME_PATTERN,
     LOG_INVALID_USERNAME_PATTERN,
     LOG_USERAUTH_USERNAME_PATTERN,
-    LOG_PAM_USERNAME_PATTERN
+    LOG_PAM_USERNAME_PATTERN,
 ]
 
 LOG_EVENT_PREFIXES = {
@@ -75,12 +75,13 @@ LOG_EVENT_PREFIXES = {
     "pam_unix(sshd:session): session closed": "session_closed",
     "Did not receive identification string": "identification_failure",
     "Disconnecting: Too many authentication failures": "authentication_limit_exceeded",
-    "fatal:": "fatal_error"
+    "fatal:": "fatal_error",
 }
 
 LOG_PAM_REPEATED_FAILURE_PATTERN = re.compile(
     r"^PAM \d+ more authentication failures?;"
 )
+
 
 def extract_ip_addresses(message: str) -> list[str]:
     ip_addresses = []
@@ -95,6 +96,7 @@ def extract_ip_addresses(message: str) -> list[str]:
 
     return ip_addresses
 
+
 def extract_port(message: str) -> int | None:
     result = LOG_PORT_PATTERN.search(message)
 
@@ -108,6 +110,7 @@ def extract_port(message: str) -> int | None:
 
     return None
 
+
 def extract_username(message: str) -> str | None:
     for pattern in LOG_USERNAME_PATTERNS:
         result = pattern.search(message)
@@ -116,6 +119,7 @@ def extract_username(message: str) -> str | None:
             return result.group("username")
 
     return None
+
 
 def classify_event(message: str) -> str:
     for prefix, event_type in LOG_EVENT_PREFIXES.items():
@@ -127,8 +131,10 @@ def classify_event(message: str) -> str:
 
     return "unknown"
 
+
 def parse_header(line: str) -> re.Match[str] | None:
     return LOG_HEADER_PATTERN.match(line)
+
 
 def validate_timestamp(timestamp: str) -> bool:
     try:
@@ -141,11 +147,13 @@ def validate_timestamp(timestamp: str) -> bool:
     except ValueError:
         return False
 
+
 def validate_pid(pid: str) -> bool:
     try:
         return int(pid) > 0
     except ValueError:
         return False
+
 
 def parse_log(line: str) -> ParseResult:
     line = line.strip()
@@ -177,10 +185,12 @@ def parse_log(line: str) -> ParseResult:
 
     return ParseResult(entry=log_entry)
 
+
 def read_logs(file_path: str):
     with open(file_path, "r", encoding="utf-8") as file:
         for line in file:
             yield line
+
 
 def log_parsing_summary(stats: ParseStats) -> None:
     logger.info("PARSING SUMMARY")
@@ -192,6 +202,7 @@ def log_parsing_summary(stats: ParseStats) -> None:
         logger.info("Rejection breakdown:")
         for error, count in stats.error_counts.most_common():
             logger.info("  %s: %d", error, count)
+
 
 def main(file_path: str = LOG_FILE_PATH) -> int:
     parse_stats = ParseStats()
@@ -225,9 +236,10 @@ def main(file_path: str = LOG_FILE_PATH) -> int:
             exc
         )
         return 1
-    
+
     log_parsing_summary(parse_stats)
     return 0
+
 
 if __name__ == "__main__":
     logging.basicConfig(
