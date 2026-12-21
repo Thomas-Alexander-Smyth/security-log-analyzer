@@ -69,3 +69,13 @@ class ParseStats:
             return 0.0
 
         return self.rejected_lines / self.total_lines * 100
+
+
+@dataclass(slots=True)
+class AnalysisStats:
+    total_events: int = 0
+    event_counts: Counter[str] = field(default_factory=Counter)
+
+    def record_event(self, entry: LogEntry) -> None:
+        self.total_events += 1
+        self.event_counts[entry.event_type] += 1
