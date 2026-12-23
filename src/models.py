@@ -75,10 +75,18 @@ class ParseStats:
 class AnalysisStats:
     total_events: int = 0
     event_counts: Counter[str] = field(default_factory=Counter)
+    ip_counts: Counter[str] = field(default_factory=Counter)
+    username_counts: Counter[str] = field(default_factory=Counter)
 
     def record_event(self, entry: LogEntry) -> None:
         self.total_events += 1
         self.event_counts[entry.event_type] += 1
+
+        for ip in entry.ip_addresses:
+            self.ip_counts[ip] += 1
+
+        if entry.username:
+            self.username_counts[entry.username] += 1
 
     @property
     def authentication_successes(self) -> int:
@@ -105,3 +113,19 @@ class AnalysisStats:
             return 0.0
 
         return self.authentication_failures / self.authentication_attempts * 100
+
+    @property
+    def total_ip_occurrences(self) -> int:
+        return self.ip_counts.total()
+
+    @property
+    def unique_ip_addresses(self) -> int:
+        return len(self.ip_counts)
+
+    @property
+    def total_username_occurrences(self) -> int:
+        return self.username_counts.total()
+
+    @property
+    def unique_usernames(self) -> int:
+        return len(self.username_counts)
