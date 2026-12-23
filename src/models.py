@@ -79,3 +79,29 @@ class AnalysisStats:
     def record_event(self, entry: LogEntry) -> None:
         self.total_events += 1
         self.event_counts[entry.event_type] += 1
+
+    @property
+    def authentication_successes(self) -> int:
+        return self.event_counts["authentication_success"]
+
+    @property
+    def authentication_failures(self) -> int:
+        return self.event_counts["authentication_failure"]
+
+    @property
+    def authentication_attempts(self) -> int:
+        return self.authentication_successes + self.authentication_failures
+
+    @property
+    def authentication_success_rate(self) -> float:
+        if self.authentication_attempts == 0:
+            return 0.0
+
+        return self.authentication_successes / self.authentication_attempts * 100
+
+    @property
+    def authentication_failure_rate(self) -> float:
+        if self.authentication_attempts == 0:
+            return 0.0
+
+        return self.authentication_failures / self.authentication_attempts * 100
